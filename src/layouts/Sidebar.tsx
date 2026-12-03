@@ -216,7 +216,7 @@ export function Sidebar({
           </span>
           <div className="sidebar-user-meta">
             <strong>{user?.name || "Signed in"}</strong>
-            <span>{user?.role || "User"}</span>
+            <span>{user?.email || user?.role || "User"}</span>
           </div>
           <img className="chevron" src={assetSrc(chevron)} alt="" />
         </button>
