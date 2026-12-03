@@ -284,11 +284,19 @@
   background: rgba(0, 0, 0, 0.03);
 }
 
-.sidebar-user img.avatar {
+.sidebar-user .avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  object-fit: cover;
+  background: var(--color-blue-soft);
+  color: var(--color-new-dot);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   border: 1.5px solid var(--color-white);
 }
 

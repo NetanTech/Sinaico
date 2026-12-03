@@ -21,7 +21,6 @@ import users from "../assets/nav-users.svg";
 import usersActive from "../assets/nav-users-active.svg";
 import settings from "../assets/nav-settings.svg";
 import settingsActive from "../assets/nav-settings-active.svg";
-import avatar from "../assets/avatar.png";
 import chevron from "../assets/chevron-selector.svg";
 import logoutIcon from "../assets/logout.svg";
 import "./AppLayout.css";
@@ -197,7 +196,16 @@ export function Sidebar({
           title={user?.name || "Account"}
           onClick={() => setMenuOpen((value) => !value)}
         >
-          <img className="avatar" src={assetSrc(avatar)} alt="" />
+          <span className="avatar" aria-hidden="true">
+            {user?.initials ||
+              (user?.name || user?.email || "U")
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((part) => part[0]?.toUpperCase() || "")
+                .join("") ||
+              "U"}
+          </span>
           <div className="sidebar-user-meta">
             <strong>{user?.name || "Signed in"}</strong>
             <span>{user?.role || "User"}</span>
