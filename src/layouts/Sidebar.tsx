@@ -98,9 +98,17 @@ export function Sidebar({
   return (
     <aside className={`sidebar${mobileOpen ? " open" : ""}${collapsed ? " collapsed" : ""}`}>
       <div className="sidebar-top">
-        <div className="sidebar-brand">
+        <Link
+          href="/overview"
+          className="sidebar-brand"
+          aria-label="Go to Overview"
+          onClick={onNavigate}
+          onMouseEnter={warm("/overview")}
+          onFocus={warm("/overview")}
+          prefetch
+        >
           <img src={assetSrc(logo)} alt="SINAI" />
-        </div>
+        </Link>
         <button
           type="button"
           className="sidebar-collapse"
