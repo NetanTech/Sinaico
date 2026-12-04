@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode } from "react";
+import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 import "./ui.css";
 
 type Props = InputHTMLAttributes<HTMLInputElement> & {
@@ -22,14 +22,17 @@ export function TextField({
   help,
   disabledLook = false,
   className = "",
+  id,
   ...props
 }: Props) {
+  const generatedId = useId();
+  const inputId = id || generatedId;
   return (
-    <label className={`field ${className}`.trim()}>
+    <div className={`field ${className}`.trim()}>
       <div className="field-label-row">
-        <span className={`field-label ${labelTone !== "default" ? labelTone : ""}`}>
+        <label htmlFor={inputId} className={`field-label ${labelTone !== "default" ? labelTone : ""}`}>
           {label}
-        </span>
+        </label>
         {linkLabel ? (
           <button type="button" className="field-link" onClick={onLinkClick}>
             {linkLabel}
@@ -37,11 +40,11 @@ export function TextField({
         ) : null}
       </div>
       <div className={`field-control${disabledLook ? " disabled" : ""}`}>
-        <input {...props} disabled={disabledLook || props.disabled} />
+        <input id={inputId} {...props} disabled={disabledLook || props.disabled} />
         {suffix ? <span className="field-suffix">{suffix}</span> : null}
         {trailing}
       </div>
       {help ? <span className="field-help">{help}</span> : null}
-    </label>
+    </div>
   );
 }
