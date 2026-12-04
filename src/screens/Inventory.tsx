@@ -60,6 +60,21 @@ function isFilter(value: string | null): value is InventoryFilter {
   return filters.some((item) => item === value);
 }
 
+function formatUpdated(value?: string) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  const now = new Date();
+  const sameDay =
+    date.getFullYear() === now.getFullYear() &&
+    date.getMonth() === now.getMonth() &&
+    date.getDate() === now.getDate();
+  if (sameDay) {
+    return `Today, ${date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`;
+  }
+  return date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+}
+
 function stockFill(row: ProductRow) {
   if (row.bar === "outOfStock") return 0;
   const available = Number(row.available);
@@ -261,7 +276,7 @@ export function Inventory() {
                   </div>
                 </td>
                 <td>{row.nextExpiry || "—"}</td>
-                <td>{row.updated || "—"}</td>
+                <td>{formatUpdated(row.updated)}</td>
                 <td className="row-actions" onClick={(e) => e.stopPropagation()}>
                   <button
                     type="button"
@@ -277,11 +292,11 @@ export function Inventory() {
                         <img src={assetSrc(menuViewDetails)} alt="" width={20} height={20} />
                         View details
                       </button>
-                      <button type="button" role="menuitem" onClick={() => router.push(`/inventory/${row.id}`)}>
+                      <button type="button" role="menuitem" onClick={() => router.push(`/inventory/${row.id}?update=1`)}>
                         <img src={assetSrc(menuUpdateStock)} alt="" width={18} height={18} />
                         Update stock
                       </button>
-                      <button type="button" role="menuitem" onClick={() => router.push(`/inventory/${row.id}`)}>
+                      <button type="button" role="menuitem" onClick={() => router.push(`/inventory/${row.id}?edit=1`)}>
                         <img src={assetSrc(menuEditProduct)} alt="" width={18} height={18} />
                         Edit product
                       </button>

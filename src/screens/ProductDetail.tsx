@@ -136,7 +136,7 @@ export function ProductDetail() {
   const [addBatchOpen, setAddBatchOpen] = useState(false);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiveReason, setArchiveReason] = useState("");
-  const [updateOpen, setUpdateOpen] = useState(false);
+  const [updateOpen, setUpdateOpen] = useState(() => searchParams.get("update") === "1");
   const [updateType, setUpdateType] = useState<(typeof updateStockTypes)[number]["id"]>("received");
   const [reason, setReason] = useState("");
   const [quantity, setQuantity] = useState("");
@@ -157,7 +157,7 @@ export function ProductDetail() {
   const [expiryDate, setExpiryDate] = useState("");
   const [effectiveDate, setEffectiveDate] = useState("");
   const [busy, setBusy] = useState(false);
-  const [editOpen, setEditOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(() => searchParams.get("edit") === "1");
   const [editName, setEditName] = useState("");
   const [editVariant, setEditVariant] = useState("");
   const [editMin, setEditMin] = useState("");
