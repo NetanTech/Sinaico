@@ -31,7 +31,11 @@ export function Login() {
       await login(email.trim(), password);
       router.push("/overview");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Those sign-in details are not correct.");
+      setError(
+        err instanceof ApiError
+          ? err.message
+          : "Unable to reach the server. Check your connection and try again.",
+      );
     } finally {
       setBusy(false);
     }
