@@ -1878,7 +1878,10 @@
 .drawer-batch-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  background: var(--color-white);
+  border: 1px solid var(--color-stroke);
+  border-radius: 12px;
+  overflow: hidden;
 }
 
 .drawer-batch-option {
@@ -1886,21 +1889,30 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 10px 12px;
+  padding: 12px 14px;
   background: var(--color-white);
-  border: 1px solid var(--color-stroke);
-  border-radius: 10px;
+  border: none;
+  border-bottom: 1px solid var(--color-stroke);
   text-align: left;
-  transition: border-color 120ms ease, background 120ms ease;
+  transition: background 120ms ease;
+}
+
+.drawer-batch-option:last-child {
+  border-bottom: none;
 }
 
 .drawer-batch-option:hover {
-  border-color: var(--color-brand);
+  background: var(--color-page-bg);
 }
 
 .drawer-batch-option.active {
-  border-color: var(--color-brand);
   background: var(--color-brand-tint);
+}
+
+.drawer-new-batch-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-brand);
 }
 
 .drawer-radio {

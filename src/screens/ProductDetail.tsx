@@ -1034,32 +1034,33 @@ export function ProductDetail() {
                         );
                       })}
                     {updateType === "received" ? (
-                      <button
-                        type="button"
-                        className={`drawer-batch-option${!inlineNewBatch && batchId === "" ? " active" : ""}`}
-                        onClick={() => {
-                          setInlineNewBatch(false);
-                          setBatchId("");
-                        }}
-                      >
-                        <span className={`drawer-radio${!inlineNewBatch && batchId === "" ? " checked" : ""}`} />
-                        <span className="drawer-batch-meta">
-                          <strong>Batch not known yet</strong>
-                          <small>Received as unassigned, assign it to a batch later</small>
-                        </span>
-                        <span className="drawer-unassigned-pill">Unassigned</span>
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          className={`drawer-batch-option${!inlineNewBatch && batchId === "" ? " active" : ""}`}
+                          onClick={() => {
+                            setInlineNewBatch(false);
+                            setBatchId("");
+                          }}
+                        >
+                          <span className={`drawer-radio${!inlineNewBatch && batchId === "" ? " checked" : ""}`} />
+                          <span className="drawer-batch-meta">
+                            <strong>Batch not known yet</strong>
+                            <small>Recorded as unassigned, assign it to a batch later</small>
+                          </span>
+                          <span className="drawer-unassigned-pill">Unassigned</span>
+                        </button>
+                        <button
+                          type="button"
+                          className={`drawer-batch-option drawer-batch-new-row${inlineNewBatch ? " active" : ""}`}
+                          onClick={() => setInlineNewBatch((v) => !v)}
+                        >
+                          <span className={`drawer-radio${inlineNewBatch ? " checked" : ""}`} />
+                          <span className="drawer-new-batch-label">+ New batch</span>
+                        </button>
+                      </>
                     ) : null}
                   </div>
-                  {updateType === "received" ? (
-                    <button
-                      type="button"
-                      className="drawer-new-batch-toggle"
-                      onClick={() => setInlineNewBatch((v) => !v)}
-                    >
-                      {inlineNewBatch ? "Use existing batch instead" : "+ New batch"}
-                    </button>
-                  ) : null}
                   {updateType === "received" && inlineNewBatch ? (
                     <div className="drawer-batch-card">
                       <h4>New batch</h4>
@@ -1118,21 +1119,33 @@ export function ProductDetail() {
               </div>
 
               {updateType === "received" ? (
-                <TextField
-                  label="Suppliers"
-                  value={updateSupplier}
-                  onChange={(e) => setUpdateSupplier(e.target.value)}
-                  placeholder="Select or enter supplier"
-                />
+                <label className="field">
+                  <span className="field-label">Suppliers</span>
+                  <div className="field-control">
+                    <select value={updateSupplier} onChange={(e) => setUpdateSupplier(e.target.value)}>
+                      <option value="">Select supplier</option>
+                      <option value="Ardent World Inc.">Ardent World Inc.</option>
+                      <option value="Sinai Direct Import">Sinai Direct Import</option>
+                      <option value="Local Wholesale Partner">Local Wholesale Partner</option>
+                      <option value="Other supplier">Other supplier</option>
+                    </select>
+                  </div>
+                </label>
               ) : null}
 
               {updateType === "removed" ? (
-                <TextField
-                  label="Store"
-                  value={updateStore}
-                  onChange={(e) => setUpdateStore(e.target.value)}
-                  placeholder="Select or enter store"
-                />
+                <label className="field">
+                  <span className="field-label">Store</span>
+                  <div className="field-control">
+                    <select value={updateStore} onChange={(e) => setUpdateStore(e.target.value)}>
+                      <option value="">Select store</option>
+                      <option value="Main Warehouse">Main Warehouse</option>
+                      <option value="Lekki Retail Store">Lekki Retail Store</option>
+                      <option value="Online Orders">Online Orders</option>
+                      <option value="Other store">Other store</option>
+                    </select>
+                  </div>
+                </label>
               ) : null}
 
               <label className="field">
