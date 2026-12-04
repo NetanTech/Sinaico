@@ -1009,6 +1009,11 @@ export function ProductDetail() {
                 <div className="drawer-batch-group">
                   <span className="field-label">Batch</span>
                   <div className="drawer-batch-list">
+                    {batches.filter((b) => !b.unassigned).length === 0 && updateType !== "received" ? (
+                      <div className="drawer-batch-empty">
+                        No batches yet. Receive or produce stock first, or add a batch.
+                      </div>
+                    ) : null}
                     {batches
                       .filter((b) => !b.unassigned)
                       .map((batch) => {
