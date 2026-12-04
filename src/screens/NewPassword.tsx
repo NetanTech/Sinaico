@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import eyeClose from "../assets/eye-close.svg";
+import eyeOpen from "../assets/eye-open.svg";
 import { Button } from "../components/Button";
 import { TextField } from "../components/TextField";
 import { AuthDisclaimer, AuthLayout } from "../layouts/AuthLayout";
@@ -26,7 +27,7 @@ function PasswordToggle({
       aria-label={visible ? "Hide password" : "Show password"}
       onClick={onToggle}
     >
-      <img src={assetSrc(eyeClose)} alt="" />
+      <img src={assetSrc(visible ? eyeOpen : eyeClose)} alt="" />
     </button>
   );
 }

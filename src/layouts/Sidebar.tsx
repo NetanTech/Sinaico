@@ -53,6 +53,7 @@ export function Sidebar({
   const pathname = usePathname();
   const { user, token, ready, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
   const [openAlertCount, setOpenAlertCount] = useState(0);
   const userRef = useRef<HTMLDivElement>(null);
 
@@ -78,14 +79,17 @@ export function Sidebar({
   const warm = (href: string) => () => prefetchRouteData(href);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen && !confirmLogout) return;
     const onPointer = (event: MouseEvent) => {
-      if (userRef.current && !userRef.current.contains(event.target as Node)) {
+      if (menuOpen && userRef.current && !userRef.current.contains(event.target as Node)) {
         setMenuOpen(false);
       }
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        setConfirmLogout(false);
+      }
     };
     document.addEventListener("mousedown", onPointer);
     document.addEventListener("keydown", onKey);
@@ -93,7 +97,7 @@ export function Sidebar({
       document.removeEventListener("mousedown", onPointer);
       document.removeEventListener("keydown", onKey);
     };
-  }, [menuOpen]);
+  }, [menuOpen, confirmLogout]);
 
   return (
     <aside className={`sidebar${mobileOpen ? " open" : ""}${collapsed ? " collapsed" : ""}`}>
@@ -187,8 +191,7 @@ export function Sidebar({
               role="menuitem"
               onClick={() => {
                 setMenuOpen(false);
-                onNavigate?.();
-                logout();
+                setConfirmLogout(true);
               }}
             >
               <img src={assetSrc(logoutIcon)} alt="" />
@@ -221,6 +224,40 @@ export function Sidebar({
           <img className="chevron" src={assetSrc(chevron)} alt="" />
         </button>
       </div>
+      {confirmLogout ? (
+        <div
+          className="logout-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="logout-modal-title"
+          onClick={() => setConfirmLogout(false)}
+        >
+          <div className="logout-modal" onClick={(event) => event.stopPropagation()}>
+            <h2 id="logout-modal-title">Log out?</h2>
+            <p>Are you sure you want to log out of your Sinai Collaterals account?</p>
+            <div className="logout-modal-actions">
+              <button
+                type="button"
+                className="logout-modal-cancel"
+                onClick={() => setConfirmLogout(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="logout-modal-confirm"
+                onClick={() => {
+                  setConfirmLogout(false);
+                  onNavigate?.();
+                  logout();
+                }}
+              >
+                Log out
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </aside>
   );
 }

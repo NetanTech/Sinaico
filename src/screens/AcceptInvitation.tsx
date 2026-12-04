@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import eyeClose from "../assets/eye-close.svg";
+import eyeOpen from "../assets/eye-open.svg";
 import { Button } from "../components/Button";
 import { TextField } from "../components/TextField";
 import { AuthDisclaimer, AuthLayout } from "../layouts/AuthLayout";
@@ -120,7 +121,7 @@ export function AcceptInvitation() {
                 aria-label={showPassword ? "Hide password" : "Show password"}
                 onClick={() => setShowPassword((v) => !v)}
               >
-                <img src={assetSrc(eyeClose)} alt="" />
+                <img src={assetSrc(showPassword ? eyeOpen : eyeClose)} alt="" />
               </button>
             }
           />

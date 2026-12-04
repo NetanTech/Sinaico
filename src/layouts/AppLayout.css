@@ -373,6 +373,77 @@
   flex-shrink: 0;
 }
 
+.logout-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(17, 24, 39, 0.45);
+}
+
+.logout-modal {
+  width: 100%;
+  max-width: 380px;
+  padding: 24px;
+  background: var(--color-white);
+  border: 1px solid var(--color-stroke);
+  border-radius: 16px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.16);
+}
+
+.logout-modal h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--color-ink);
+}
+
+.logout-modal p {
+  margin: 0 0 20px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-body);
+}
+
+.logout-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.logout-modal-cancel,
+.logout-modal-confirm {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.logout-modal-cancel {
+  background: var(--color-white);
+  color: var(--color-ink);
+  border: 1px solid var(--color-stroke);
+}
+
+.logout-modal-cancel:hover {
+  background: var(--color-page-bg);
+}
+
+.logout-modal-confirm {
+  background: var(--color-brand);
+  color: var(--color-white);
+  border: none;
+}
+
+.logout-modal-confirm:hover {
+  opacity: 0.92;
+}
+
 .sidebar-backdrop {
   display: none;
 }
