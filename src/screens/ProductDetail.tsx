@@ -144,6 +144,7 @@ export function ProductDetail() {
   const [updateDate, setUpdateDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [updateSupplier, setUpdateSupplier] = useState("");
   const [updateStore, setUpdateStore] = useState("");
+  const [correctDirection, setCorrectDirection] = useState<"decrease" | "increase">("decrease");
   const [inlineNewBatch, setInlineNewBatch] = useState(false);
   const [runBatchNumber, setRunBatchNumber] = useState("");
   const [runManufacturedOn, setRunManufacturedOn] = useState("");
@@ -337,9 +338,17 @@ export function ProductDetail() {
             : "";
       const finalReason = contextPrefix ? `${contextPrefix} · ${baseReason}` : baseReason;
 
+      const rawQty = Number(quantity);
+      const effectiveQty =
+        updateType === "corrected"
+          ? correctDirection === "decrease"
+            ? -Math.abs(rawQty)
+            : Math.abs(rawQty)
+          : rawQty;
+
       const body: Record<string, unknown> = {
         type: updateType,
-        quantity: Number(quantity),
+        quantity: effectiveQty,
         reason: finalReason,
         effectiveDate: updateDate || undefined,
         version: product.version,
@@ -939,6 +948,25 @@ export function ProductDetail() {
               </div>
             </div>
             <div className="drawer-section">
+              {updateType === "corrected" ? (
+                <div className="drawer-direction-row" role="group" aria-label="Correction direction">
+                  <button
+                    type="button"
+                    className={`drawer-direction-btn${correctDirection === "decrease" ? " active" : ""}`}
+                    onClick={() => setCorrectDirection("decrease")}
+                  >
+                    − Decrease
+                  </button>
+                  <button
+                    type="button"
+                    className={`drawer-direction-btn${correctDirection === "increase" ? " active" : ""}`}
+                    onClick={() => setCorrectDirection("increase")}
+                  >
+                    + Increase
+                  </button>
+                </div>
+              ) : null}
+
               {showBatches && updateType === "produced" ? (
                 <div className="drawer-batch-card">
                   <h4>Batch created by this run</h4>
