@@ -137,10 +137,18 @@ export function ProductDetail() {
   const [archiveOpen, setArchiveOpen] = useState(false);
   const [archiveReason, setArchiveReason] = useState("");
   const [updateOpen, setUpdateOpen] = useState(false);
-  const [updateType, setUpdateType] = useState<(typeof updateStockTypes)[number]["id"]>("removed");
+  const [updateType, setUpdateType] = useState<(typeof updateStockTypes)[number]["id"]>("received");
   const [reason, setReason] = useState("");
   const [quantity, setQuantity] = useState("");
   const [batchId, setBatchId] = useState("");
+  const [updateDate, setUpdateDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [updateSupplier, setUpdateSupplier] = useState("");
+  const [updateStore, setUpdateStore] = useState("");
+  const [inlineNewBatch, setInlineNewBatch] = useState(false);
+  const [runBatchNumber, setRunBatchNumber] = useState("");
+  const [runManufacturedOn, setRunManufacturedOn] = useState("");
+  const [runExpiryDate, setRunExpiryDate] = useState("");
+  const [runNoExpiry, setRunNoExpiry] = useState(false);
   const [noExpiry, setNoExpiry] = useState(false);
   const [batchNumber, setBatchNumber] = useState("");
   const [batchSource, setBatchSource] = useState("");
@@ -320,17 +328,46 @@ export function ProductDetail() {
     setBusy(true);
     setError("");
     try {
+      const baseReason = reason.trim();
+      const contextPrefix =
+        updateType === "received" && updateSupplier.trim()
+          ? `Supplier: ${updateSupplier.trim()}`
+          : updateType === "removed" && updateStore.trim()
+            ? `Store: ${updateStore.trim()}`
+            : "";
+      const finalReason = contextPrefix ? `${contextPrefix} · ${baseReason}` : baseReason;
+
       const body: Record<string, unknown> = {
         type: updateType,
         quantity: Number(quantity),
-        reason: reason.trim(),
+        reason: finalReason,
+        effectiveDate: updateDate || undefined,
         version: product.version,
       };
-      if (showBatches && batchId) body.batchId = batchId;
+      if (showBatches) {
+        if (updateType === "produced" || (updateType === "received" && inlineNewBatch)) {
+          body.batch = {
+            batchNumber: runBatchNumber.trim(),
+            manufacturedOn: runManufacturedOn || null,
+            expiryDate: runNoExpiry ? null : runExpiryDate || null,
+            noExpiry: runNoExpiry,
+          };
+        } else if (batchId) {
+          body.batchId = batchId;
+        }
+      }
       await recordStock(productId, body, crypto.randomUUID());
       setUpdateOpen(false);
       setQuantity("");
       setReason("");
+      setBatchId("");
+      setUpdateSupplier("");
+      setUpdateStore("");
+      setInlineNewBatch(false);
+      setRunBatchNumber("");
+      setRunManufacturedOn("");
+      setRunExpiryDate("");
+      setRunNoExpiry(false);
       await load();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Could not update stock.");
@@ -889,7 +926,10 @@ export function ProductDetail() {
                     key={type.id}
                     type="button"
                     className={`update-type${updateType === type.id ? " active" : ""}`}
-                    onClick={() => setUpdateType(type.id)}
+                    onClick={() => {
+                      setUpdateType(type.id);
+                      setInlineNewBatch(false);
+                    }}
                   >
                     <img src={assetSrc(updateTypeIcons[type.id])} alt="" />
                     <span className="type-label">{type.label}</span>
@@ -899,33 +939,184 @@ export function ProductDetail() {
               </div>
             </div>
             <div className="drawer-section">
-              {showBatches ? (
-                <label className="field">
-                  <span className="field-label">Batch</span>
-                  <div className="field-control">
-                    <select value={batchId} onChange={(e) => setBatchId(e.target.value)}>
-                      <option value="">Unassigned</option>
-                      {batches.map((batch) => (
-                        <option key={batch.id} value={batch.id}>
-                          {batch.batchNumber}
-                        </option>
-                      ))}
-                    </select>
+              {showBatches && updateType === "produced" ? (
+                <div className="drawer-batch-card">
+                  <h4>Batch created by this run</h4>
+                  <TextField
+                    label="Batch or lot number"
+                    value={runBatchNumber}
+                    onChange={(e) => setRunBatchNumber(e.target.value)}
+                    placeholder="e.g. VCS-2611-A"
+                  />
+                  <div className="drawer-two-col">
+                    <TextField
+                      label="Manufacturing date (Optional)"
+                      type="date"
+                      value={runManufacturedOn}
+                      onChange={(e) => setRunManufacturedOn(e.target.value)}
+                    />
+                    <TextField
+                      label="Expiry date"
+                      type="date"
+                      value={runExpiryDate}
+                      onChange={(e) => setRunExpiryDate(e.target.value)}
+                      disabledLook={runNoExpiry}
+                    />
                   </div>
-                </label>
+                  <label className="drawer-check">
+                    <input
+                      type="checkbox"
+                      checked={runNoExpiry}
+                      onChange={(e) => setRunNoExpiry(e.target.checked)}
+                    />
+                    <span>
+                      <strong>No expiry date</strong>
+                      <small>Only for stock that genuinely does not expire. No date will be invented.</small>
+                    </span>
+                  </label>
+                </div>
               ) : null}
-              <TextField
-                label="Quantity"
-                type="number"
-                value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
-              />
-              <TextField
-                label="Reason"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder="Required note"
-              />
+
+              {showBatches && updateType !== "produced" ? (
+                <div className="drawer-batch-group">
+                  <span className="field-label">Batch</span>
+                  <div className="drawer-batch-list">
+                    {batches
+                      .filter((b) => !b.unassigned)
+                      .map((batch) => {
+                        const selected = !inlineNewBatch && batchId === batch.id;
+                        return (
+                          <button
+                            key={batch.id}
+                            type="button"
+                            className={`drawer-batch-option${selected ? " active" : ""}`}
+                            onClick={() => {
+                              setInlineNewBatch(false);
+                              setBatchId(batch.id);
+                            }}
+                          >
+                            <span className={`drawer-radio${selected ? " checked" : ""}`} />
+                            <span className="drawer-batch-meta">
+                              <strong>{batch.batchNumber}</strong>
+                              <small>
+                                {batch.expiryDate ? `Expires ${batch.expiryDate}` : "No expiry"} · {batch.quantity} {unit}
+                              </small>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    {updateType === "received" ? (
+                      <button
+                        type="button"
+                        className={`drawer-batch-option${!inlineNewBatch && batchId === "" ? " active" : ""}`}
+                        onClick={() => {
+                          setInlineNewBatch(false);
+                          setBatchId("");
+                        }}
+                      >
+                        <span className={`drawer-radio${!inlineNewBatch && batchId === "" ? " checked" : ""}`} />
+                        <span className="drawer-batch-meta">
+                          <strong>Batch not known yet</strong>
+                          <small>Received as unassigned, assign it to a batch later</small>
+                        </span>
+                        <span className="drawer-unassigned-pill">Unassigned</span>
+                      </button>
+                    ) : null}
+                  </div>
+                  {updateType === "received" ? (
+                    <button
+                      type="button"
+                      className="drawer-new-batch-toggle"
+                      onClick={() => setInlineNewBatch((v) => !v)}
+                    >
+                      {inlineNewBatch ? "Use existing batch instead" : "+ New batch"}
+                    </button>
+                  ) : null}
+                  {updateType === "received" && inlineNewBatch ? (
+                    <div className="drawer-batch-card">
+                      <h4>New batch</h4>
+                      <TextField
+                        label="Batch or lot number"
+                        value={runBatchNumber}
+                        onChange={(e) => setRunBatchNumber(e.target.value)}
+                        placeholder="e.g. VCS-2611-A"
+                      />
+                      <div className="drawer-two-col">
+                        <TextField
+                          label="Manufacturing date (Optional)"
+                          type="date"
+                          value={runManufacturedOn}
+                          onChange={(e) => setRunManufacturedOn(e.target.value)}
+                        />
+                        <TextField
+                          label="Expiry date"
+                          type="date"
+                          value={runExpiryDate}
+                          onChange={(e) => setRunExpiryDate(e.target.value)}
+                          disabledLook={runNoExpiry}
+                        />
+                      </div>
+                      <label className="drawer-check">
+                        <input
+                          type="checkbox"
+                          checked={runNoExpiry}
+                          onChange={(e) => setRunNoExpiry(e.target.checked)}
+                        />
+                        <span>
+                          <strong>No expiry date</strong>
+                          <small>Only for stock that genuinely does not expire. No date will be invented.</small>
+                        </span>
+                      </label>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+
+              <div className="drawer-two-col">
+                <TextField
+                  label="Quantity"
+                  type="number"
+                  value={quantity}
+                  onChange={(e) => setQuantity(e.target.value)}
+                  suffix={unit}
+                  placeholder="0"
+                />
+                <TextField
+                  label="Date"
+                  type="date"
+                  value={updateDate}
+                  onChange={(e) => setUpdateDate(e.target.value)}
+                />
+              </div>
+
+              {updateType === "received" ? (
+                <TextField
+                  label="Suppliers"
+                  value={updateSupplier}
+                  onChange={(e) => setUpdateSupplier(e.target.value)}
+                  placeholder="Select or enter supplier"
+                />
+              ) : null}
+
+              {updateType === "removed" ? (
+                <TextField
+                  label="Store"
+                  value={updateStore}
+                  onChange={(e) => setUpdateStore(e.target.value)}
+                  placeholder="Select or enter store"
+                />
+              ) : null}
+
+              <label className="field">
+                <span className="field-label">Reason</span>
+                <textarea
+                  className="drawer-textarea"
+                  rows={3}
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder="What happened? e.g. dispatched to Lekki retail partner, order #4480"
+                />
+              </label>
               <div className="reason-chips">
                 {updateReasonChips.map((chip) => (
                   <button key={chip} type="button" className="reason-chip" onClick={() => setReason(chip)}>
@@ -936,11 +1127,24 @@ export function ProductDetail() {
             </div>
             <div className="drawer-audit">
               <img src={assetSrc(updateAudit)} alt="" />
-              <p>This change will appear in the change log with your name and time.</p>
+              <p>Your name and the time are saved with this update and shown in the change log.</p>
             </div>
-            <div className="drawer-footer">
-              <Button block onClick={onUpdateStock} disabled={busy || !quantity || !reason.trim()}>
-                {busy ? "Updating…" : "Update stock"}
+            <div className="drawer-footer drawer-footer-row">
+              <Button variant="secondary" onClick={() => setUpdateOpen(false)} disabled={busy}>
+                Cancel
+              </Button>
+              <Button
+                onClick={onUpdateStock}
+                disabled={
+                  busy ||
+                  !quantity ||
+                  !reason.trim() ||
+                  (showBatches &&
+                    (updateType === "produced" || (updateType === "received" && inlineNewBatch)) &&
+                    !runBatchNumber.trim())
+                }
+              >
+                {busy ? "Recording…" : "Record update"}
               </Button>
             </div>
           </aside>

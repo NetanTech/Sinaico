@@ -426,7 +426,7 @@ export const productDetail = {
 export const updateStockTypes = [
   { id: "received", label: "Received", hint: "Stock delivered from a supplier" },
   { id: "produced", label: "Produced", hint: "Made in-house; creates a batch" },
-  { id: "removed", label: "Removed", hint: "Sold, used or sent out" },
+  { id: "removed", label: "Outflow", hint: "Sold, used or sent out" },
   { id: "damaged", label: "Damaged", hint: "Broken, spoiled or unusable" },
   { id: "expired", label: "Expired", hint: "Written off past expiry" },
   { id: "corrected", label: "Corrected", hint: "Fix a count that was wrong" },
