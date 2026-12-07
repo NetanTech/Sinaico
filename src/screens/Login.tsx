@@ -30,15 +30,16 @@ export function Login() {
     setBusy(true);
     try {
       await login(email.trim(), password);
-      router.push("/overview");
+      router.replace("/overview");
+      // Keep busy true until the overview page replaces this screen.
+      // Resetting it here flashes "Log in" before navigation finishes.
     } catch (err) {
+      setBusy(false);
       setError(
         err instanceof ApiError
           ? err.message
           : "Unable to reach the server. Check your connection and try again.",
       );
-    } finally {
-      setBusy(false);
     }
   }
 
