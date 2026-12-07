@@ -1661,7 +1661,8 @@
   box-shadow: 0 0 0 3px rgba(196, 49, 140, 0.1);
 }
 
-.update-type.active .type-label {
+.update-type.active .type-label,
+.update-type.active .type-hint {
   color: var(--color-primary);
 }
 
