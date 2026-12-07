@@ -940,7 +940,14 @@ export function ProductDetail() {
                       setInlineNewBatch(false);
                     }}
                   >
-                    <img src={assetSrc(updateTypeIcons[type.id])} alt="" />
+                    <span
+                      className="type-icon"
+                      style={{
+                        WebkitMaskImage: `url(${assetSrc(updateTypeIcons[type.id])})`,
+                        maskImage: `url(${assetSrc(updateTypeIcons[type.id])})`,
+                      }}
+                      aria-hidden
+                    />
                     <span className="type-label">{type.label}</span>
                     <span className="type-hint">{type.hint}</span>
                   </button>

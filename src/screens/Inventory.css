@@ -1635,10 +1635,17 @@
   text-align: left;
 }
 
-.update-type img {
+.update-type .type-icon {
   width: 20px;
   height: 20px;
   margin-bottom: 4px;
+  background-color: var(--color-ink);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
 }
 
 .update-type .type-label {
@@ -1659,6 +1666,10 @@
   border-color: var(--color-primary);
   background: rgba(252, 240, 247, 0.5);
   box-shadow: 0 0 0 3px rgba(196, 49, 140, 0.1);
+}
+
+.update-type.active .type-icon {
+  background-color: var(--color-primary);
 }
 
 .update-type.active .type-label,
