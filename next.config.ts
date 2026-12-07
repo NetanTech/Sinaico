@@ -18,12 +18,15 @@ const nextConfig: NextConfig = {
     return [{ source: "/", destination: "/login", permanent: false }];
   },
   async rewrites() {
-    return [
-      {
-        source: "/api/v1/:path*",
-        destination: `${apiProxyTarget}/api/v1/:path*`,
-      },
-    ];
+    // beforeFiles so /api/v1 is not captured by app/[...slug].
+    return {
+      beforeFiles: [
+        {
+          source: "/api/v1/:path*",
+          destination: `${apiProxyTarget}/api/v1/:path*`,
+        },
+      ],
+    };
   },
 };
 
