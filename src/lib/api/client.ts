@@ -1,5 +1,9 @@
-// Base API origin, inlined at build time via NEXT_PUBLIC_API_URL.
-const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000").replace(/\/$/, "");
+// Always same-origin. Next.js rewrites /api/v1/* to the Express backend
+// (see next.config.ts). Do not call *.vercel.app from the browser; those
+// edges are unreachable from some networks and hang login forever.
+const API_URL = "";
+
+const DEFAULT_TIMEOUT_MS = 20_000;
 
 export class ApiError extends Error {
   status: number;
@@ -15,24 +19,22 @@ type RequestOptions = {
   body?: unknown;
   token?: string | null;
   headers?: Record<string, string>;
+  timeoutMs?: number;
 };
 
-export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+function buildHeaders(options: RequestOptions): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: "application/json",
     ...(options.headers || {}),
   };
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
+  return headers;
+}
 
-  const response = await fetch(`${API_URL}${path}`, {
-    method: options.method || "GET",
-    headers,
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
-  });
-
+async function parseJsonPayload(response: Response) {
   const text = await response.text();
-  let payload: { data?: T; error?: { message?: string }; meta?: unknown } = {};
+  let payload: { data?: unknown; error?: { message?: string }; meta?: unknown } = {};
   if (text) {
     try {
       payload = JSON.parse(text);
@@ -40,7 +42,26 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
       throw new ApiError(response.status, "The server returned an unexpected response.");
     }
   }
+  return payload;
+}
 
+export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method: options.method || "GET",
+      headers: buildHeaders(options),
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
+    });
+  } catch (error) {
+    if (error instanceof DOMException && (error.name === "TimeoutError" || error.name === "AbortError")) {
+      throw new ApiError(408, "The server took too long to respond. Try again.");
+    }
+    throw error;
+  }
+
+  const payload = await parseJsonPayload(response);
   if (!response.ok) {
     throw new ApiError(response.status, payload.error?.message || "That request failed.");
   }
@@ -52,19 +73,22 @@ export async function apiRequestWithMeta<T, M = unknown>(
   path: string,
   options: RequestOptions = {},
 ): Promise<{ data: T; meta?: M }> {
-  const headers: Record<string, string> = {
-    Accept: "application/json",
-    ...(options.headers || {}),
-  };
-  if (options.body !== undefined) headers["Content-Type"] = "application/json";
-  if (options.token) headers.Authorization = `Bearer ${options.token}`;
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      method: options.method || "GET",
+      headers: buildHeaders(options),
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS),
+    });
+  } catch (error) {
+    if (error instanceof DOMException && (error.name === "TimeoutError" || error.name === "AbortError")) {
+      throw new ApiError(408, "The server took too long to respond. Try again.");
+    }
+    throw error;
+  }
 
-  const response = await fetch(`${API_URL}${path}`, {
-    method: options.method || "GET",
-    headers,
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
-  });
-  const payload = await response.json();
+  const payload = await parseJsonPayload(response);
   if (!response.ok) {
     throw new ApiError(response.status, payload.error?.message || "That request failed.");
   }
