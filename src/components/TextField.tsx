@@ -27,18 +27,25 @@ export function TextField({
 }: Props) {
   const generatedId = useId();
   const inputId = id || generatedId;
+  const showLabelRow = Boolean(label) || Boolean(linkLabel);
   return (
     <div className={`field ${className}`.trim()}>
-      <div className="field-label-row">
-        <label htmlFor={inputId} className={`field-label ${labelTone !== "default" ? labelTone : ""}`}>
-          {label}
-        </label>
-        {linkLabel ? (
-          <button type="button" className="field-link" onClick={onLinkClick}>
-            {linkLabel}
-          </button>
-        ) : null}
-      </div>
+      {showLabelRow ? (
+        <div className="field-label-row">
+          {label ? (
+            <label htmlFor={inputId} className={`field-label ${labelTone !== "default" ? labelTone : ""}`}>
+              {label}
+            </label>
+          ) : (
+            <span />
+          )}
+          {linkLabel ? (
+            <button type="button" className="field-link" onClick={onLinkClick}>
+              {linkLabel}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       <div className={`field-control${disabledLook ? " disabled" : ""}`}>
         <input id={inputId} {...props} disabled={disabledLook || props.disabled} />
         {suffix ? <span className="field-suffix">{suffix}</span> : null}

@@ -80,6 +80,21 @@
   text-align: center;
 }
 
+.auth-password-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.auth-password-field .field-label-row {
+  margin: 0;
+}
+
+.auth-password-input {
+  gap: 0;
+}
+
 .auth-fields {
   display: flex;
   flex-direction: column;

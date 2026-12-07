@@ -3,6 +3,7 @@
 import { assetSrc } from "../lib/asset";
 import { useState } from "react";
 import type { FormEvent } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import eyeClose from "../assets/eye-close.svg";
 import eyeOpen from "../assets/eye-open.svg";
@@ -63,28 +64,37 @@ export function Login() {
             autoComplete="username"
             required
           />
-          <TextField
-            label="Password"
-            labelTone="muted"
-            linkLabel="Forgot password?"
-            onLinkClick={() => router.push("/reset-password")}
-            type={showPassword ? "text" : "password"}
-            placeholder="Enter your password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-            required
-            trailing={
-              <button
-                type="button"
-                className="field-icon-btn"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                onClick={() => setShowPassword((v) => !v)}
-              >
-                <img src={assetSrc(showPassword ? eyeOpen : eyeClose)} alt="" />
-              </button>
-            }
-          />
+          <div className="auth-password-field">
+            <div className="field-label-row">
+              <label htmlFor="login-password" className="field-label muted">
+                Password
+              </label>
+              <Link href="/reset-password" className="field-link">
+                Forgot password?
+              </Link>
+            </div>
+            <TextField
+              id="login-password"
+              label=""
+              className="auth-password-input"
+              type={showPassword ? "text" : "password"}
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+              trailing={
+                <button
+                  type="button"
+                  className="field-icon-btn"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowPassword((v) => !v)}
+                >
+                  <img src={assetSrc(showPassword ? eyeOpen : eyeClose)} alt="" />
+                </button>
+              }
+            />
+          </div>
         </div>
 
         {error ? <p className="auth-error">{error}</p> : null}
