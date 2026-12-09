@@ -252,7 +252,7 @@ export function Sidebar({
                   logout();
                 }}
               >
-                Log out
+                Yes
               </button>
             </div>
           </div>

@@ -435,13 +435,13 @@
 }
 
 .logout-modal-confirm {
-  background: var(--color-brand);
+  background: var(--color-primary);
   color: var(--color-white);
   border: none;
 }
 
 .logout-modal-confirm:hover {
-  opacity: 0.92;
+  background: var(--color-primary-hover);
 }
 
 .sidebar-backdrop {
