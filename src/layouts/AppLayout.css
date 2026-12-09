@@ -400,6 +400,7 @@
   font-weight: 600;
   line-height: 24px;
   color: var(--color-ink);
+  text-align: center;
 }
 
 .logout-modal p {
@@ -407,11 +408,12 @@
   font-size: 14px;
   line-height: 20px;
   color: var(--color-body);
+  text-align: center;
 }
 
 .logout-modal-actions {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 10px;
 }
 
