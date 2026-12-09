@@ -376,15 +376,20 @@
 .logout-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 120;
+  z-index: 400;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(17, 24, 39, 0.45);
+  background: rgba(17, 24, 39, 0.42);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: auto;
 }
 
 .logout-modal {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 380px;
   padding: 24px;
@@ -392,6 +397,7 @@
   border: 1px solid var(--color-stroke);
   border-radius: 16px;
   box-shadow: 0 20px 45px rgba(0, 0, 0, 0.16);
+  pointer-events: auto;
 }
 
 .logout-modal h2 {

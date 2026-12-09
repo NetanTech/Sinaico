@@ -2,6 +2,7 @@
 
 import { assetSrc } from "../lib/asset";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { fetchAlerts, prefetchRouteData } from "../lib/api/data";
@@ -224,40 +225,43 @@ export function Sidebar({
           <img className="chevron" src={assetSrc(chevron)} alt="" />
         </button>
       </div>
-      {confirmLogout ? (
-        <div
-          className="logout-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="logout-modal-title"
-          onClick={() => setConfirmLogout(false)}
-        >
-          <div className="logout-modal" onClick={(event) => event.stopPropagation()}>
-            <h2 id="logout-modal-title">Log out?</h2>
-            <p>Are you sure you want to log out of your Sinai Collaterals account?</p>
-            <div className="logout-modal-actions">
-              <button
-                type="button"
-                className="logout-modal-cancel"
-                onClick={() => setConfirmLogout(false)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="logout-modal-confirm"
-                onClick={() => {
-                  setConfirmLogout(false);
-                  onNavigate?.();
-                  logout();
-                }}
-              >
-                Yes
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+      {confirmLogout && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className="logout-modal-backdrop"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="logout-modal-title"
+              onClick={() => setConfirmLogout(false)}
+            >
+              <div className="logout-modal" onClick={(event) => event.stopPropagation()}>
+                <h2 id="logout-modal-title">Log out?</h2>
+                <p>Are you sure you want to log out of your Sinai Collaterals account?</p>
+                <div className="logout-modal-actions">
+                  <button
+                    type="button"
+                    className="logout-modal-cancel"
+                    onClick={() => setConfirmLogout(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className="logout-modal-confirm"
+                    onClick={() => {
+                      setConfirmLogout(false);
+                      onNavigate?.();
+                      logout();
+                    }}
+                  >
+                    Yes
+                  </button>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </aside>
   );
 }
