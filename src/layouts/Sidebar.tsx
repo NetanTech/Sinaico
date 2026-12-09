@@ -59,6 +59,15 @@ export function Sidebar({
   const userRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!confirmLogout) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [confirmLogout]);
+
+  useEffect(() => {
     if (!ready || !token) {
       setOpenAlertCount(0);
       return;
