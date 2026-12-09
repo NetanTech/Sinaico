@@ -419,6 +419,7 @@
 
 .logout-modal-cancel,
 .logout-modal-confirm {
+  min-width: 108px;
   height: 40px;
   padding: 0 16px;
   border-radius: 10px;
