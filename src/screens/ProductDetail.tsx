@@ -25,6 +25,7 @@ import updateDamaged from "../assets/update-type-damaged.svg";
 import updateExpired from "../assets/update-type-expired.svg";
 import updateCorrected from "../assets/update-type-corrected.svg";
 import { Button } from "../components/Button";
+import { SelectField } from "../components/SelectField";
 import { StatusBadge, type BadgeStatus } from "../components/StatusBadge";
 import { TextField } from "../components/TextField";
 import { updateReasonChips, updateStockTypes } from "../data/mockData";
@@ -1146,35 +1147,23 @@ export function ProductDetail() {
               </div>
 
               {updateType === "received" ? (
-                <label className="field">
-                  <span className="field-label">Suppliers</span>
-                  <div className="field-control">
-                    <select value={updateSupplier} onChange={(e) => setUpdateSupplier(e.target.value)}>
-                      <option value="">Select supplier</option>
-                      {partners.map((partner) => (
-                        <option key={partner.id} value={partner.name}>
-                          {partner.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </label>
+                <SelectField
+                  label="Suppliers"
+                  value={updateSupplier}
+                  placeholder="Select supplier"
+                  options={partners.map((partner) => ({ value: partner.name, label: partner.name }))}
+                  onChange={setUpdateSupplier}
+                />
               ) : null}
 
               {updateType === "removed" ? (
-                <label className="field">
-                  <span className="field-label">Store</span>
-                  <div className="field-control">
-                    <select value={updateStore} onChange={(e) => setUpdateStore(e.target.value)}>
-                      <option value="">Select store</option>
-                      {partners.map((partner) => (
-                        <option key={partner.id} value={partner.name}>
-                          {partner.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </label>
+                <SelectField
+                  label="Store"
+                  value={updateStore}
+                  placeholder="Select store"
+                  options={partners.map((partner) => ({ value: partner.name, label: partner.name }))}
+                  onChange={setUpdateStore}
+                />
               ) : null}
 
               <label className="field">
