@@ -30,7 +30,7 @@ const filters = [
   "Low stock",
   "Out of stock",
   "Negative",
-  "Expiring",
+  "Outbound",
   "Expired",
   "Unassigned",
   "Damaged",
@@ -38,6 +38,12 @@ const filters = [
 ] as const;
 
 type InventoryFilter = (typeof filters)[number];
+
+function normalizeFilter(value: string | null): InventoryFilter | null {
+  if (!value) return null;
+  if (value === "Expiring") return "Outbound";
+  return filters.some((item) => item === value) ? (value as InventoryFilter) : null;
+}
 
 type ProductRow = {
   id: string;
@@ -55,10 +61,6 @@ type ProductRow = {
   updated: string;
   negative?: boolean;
 };
-
-function isFilter(value: string | null): value is InventoryFilter {
-  return filters.some((item) => item === value);
-}
 
 function formatUpdated(value?: string) {
   if (!value) return "—";
@@ -88,7 +90,8 @@ export function Inventory() {
   const searchParams = useSearchParams();
   const { token, ready } = useAuth();
   const requested = searchParams.get("filter");
-  const [filter, setFilter] = useState<InventoryFilter>(isFilter(requested) ? requested : "All");
+  const requestedFilter = normalizeFilter(requested);
+  const [filter, setFilter] = useState<InventoryFilter>(requestedFilter || "All");
   const [query, setQuery] = useState("");
   const [showArchived, setShowArchived] = useState(false);
   const [menuId, setMenuId] = useState<string | null>(null);
@@ -96,7 +99,7 @@ export function Inventory() {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const activeFilter = isFilter(requested) ? requested : filter;
+  const activeFilter = requestedFilter || filter;
 
   const selectFilter = (next: InventoryFilter) => {
     setFilter(next);

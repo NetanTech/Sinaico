@@ -174,6 +174,30 @@ export async function patchUnit(id: string, body: Record<string, unknown>) {
   return result;
 }
 
+export function fetchPartners() {
+  return get<{ id: string; name: string }[]>("/api/v1/settings/partners", 60_000);
+}
+
+export async function createPartner(name: string) {
+  const result = await apiRequest("/api/v1/settings/partners", {
+    method: "POST",
+    token: tokenOrThrow(),
+    body: { name },
+  });
+  bust("/api/v1/settings", "/api/v1/settings/partners");
+  return result;
+}
+
+export async function patchPartner(id: string, body: Record<string, unknown>) {
+  const result = await apiRequest(`/api/v1/settings/partners/${id}`, {
+    method: "PATCH",
+    token: tokenOrThrow(),
+    body,
+  });
+  bust("/api/v1/settings", "/api/v1/settings/partners");
+  return result;
+}
+
 export async function createProduct(body: Record<string, unknown>) {
   const result = await apiRequest<Record<string, unknown>>("/api/v1/products", {
     method: "POST",

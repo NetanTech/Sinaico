@@ -44,7 +44,6 @@ const metricIcons = [metricBox, metricBoxRemove, metricTimer, metricDamaged, met
 const metricFilters: Record<string, string> = {
   "Active products": "All",
   "Out of stock": "Out of stock",
-  "Expiring soon": "Expiring",
   Damaged: "Damaged",
   Returned: "Returned",
 };
@@ -187,9 +186,13 @@ export function Dashboard() {
             type="button"
             className="metric-card"
             disabled={pending}
-            onClick={() =>
-              router.push(`/inventory?filter=${encodeURIComponent(metricFilters[metric.label] ?? "All")}`)
-            }
+            onClick={() => {
+              if (metric.label === "Expiring soon") {
+                router.push("/alerts");
+                return;
+              }
+              router.push(`/inventory?filter=${encodeURIComponent(metricFilters[metric.label] ?? "All")}`);
+            }}
           >
             <div className="metric-label">
               <img src={assetSrc(metricIcons[index] || metricBox)} alt="" />

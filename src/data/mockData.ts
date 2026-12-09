@@ -619,12 +619,13 @@ export const settingsTabs = [
   { id: "alert-recipients", label: "Alert recipients" },
   { id: "categories", label: "Categories" },
   { id: "units", label: "Units of measurement" },
+  { id: "partners", label: "Suppliers & stores" },
 ] as const;
 
 export type SettingsTabId = (typeof settingsTabs)[number]["id"];
 
 export const stockSettingsDefaults = {
-  minimumStock: "25",
+  minimumStock: "50",
   expiryWindow: "60",
   excludeExpired: true,
 };

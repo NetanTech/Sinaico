@@ -34,6 +34,7 @@ import {
   archiveProduct,
   fetchAlerts,
   fetchChangeLog,
+  fetchPartners,
   fetchProduct,
   recordStock,
   updateProduct,
@@ -144,6 +145,7 @@ export function ProductDetail() {
   const [updateDate, setUpdateDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [updateSupplier, setUpdateSupplier] = useState("");
   const [updateStore, setUpdateStore] = useState("");
+  const [partners, setPartners] = useState<Array<{ id: string; name: string }>>([]);
   const [correctDirection, setCorrectDirection] = useState<"decrease" | "increase">("decrease");
   const [inlineNewBatch, setInlineNewBatch] = useState(false);
   const [runBatchNumber, setRunBatchNumber] = useState("");
@@ -202,6 +204,21 @@ export function ProductDetail() {
     if (!ready || !token) return;
     load();
   }, [ready, token, load]);
+
+  useEffect(() => {
+    if (!ready || !token) return;
+    let cancelled = false;
+    fetchPartners()
+      .then((rows) => {
+        if (!cancelled) setPartners(rows || []);
+      })
+      .catch(() => {
+        if (!cancelled) setPartners([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, token]);
 
   useEffect(() => {
     if (!product) return;
@@ -1134,10 +1151,11 @@ export function ProductDetail() {
                   <div className="field-control">
                     <select value={updateSupplier} onChange={(e) => setUpdateSupplier(e.target.value)}>
                       <option value="">Select supplier</option>
-                      <option value="Ardent World Inc.">Ardent World Inc.</option>
-                      <option value="Sinai Direct Import">Sinai Direct Import</option>
-                      <option value="Local Wholesale Partner">Local Wholesale Partner</option>
-                      <option value="Other supplier">Other supplier</option>
+                      {partners.map((partner) => (
+                        <option key={partner.id} value={partner.name}>
+                          {partner.name}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </label>
@@ -1149,10 +1167,11 @@ export function ProductDetail() {
                   <div className="field-control">
                     <select value={updateStore} onChange={(e) => setUpdateStore(e.target.value)}>
                       <option value="">Select store</option>
-                      <option value="Main Warehouse">Main Warehouse</option>
-                      <option value="Lekki Retail Store">Lekki Retail Store</option>
-                      <option value="Online Orders">Online Orders</option>
-                      <option value="Other store">Other store</option>
+                      {partners.map((partner) => (
+                        <option key={partner.id} value={partner.name}>
+                          {partner.name}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </label>

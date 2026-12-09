@@ -18,10 +18,12 @@ import {
 import { ApiError } from "../lib/api/client";
 import {
   createCategory,
+  createPartner,
   createUnit,
   fetchSettings,
   fetchUsers,
   patchCategory,
+  patchPartner,
   patchSettings,
   patchUnit,
   putRecipients,
@@ -98,7 +100,7 @@ function StockExpiryPanel({
   loaded: Record<string, unknown> | null;
   onSaved: () => void;
 }) {
-  const [minimumStock, setMinimumStock] = useState("25");
+  const [minimumStock, setMinimumStock] = useState("50");
   const [expiryWindow, setExpiryWindow] = useState("60");
   const [customDays, setCustomDays] = useState("");
   const [excludeExpired, setExcludeExpired] = useState(true);
@@ -108,7 +110,7 @@ function StockExpiryPanel({
 
   useEffect(() => {
     if (!loaded) return;
-    setMinimumStock(String(loaded.defaultMinStock ?? 25));
+    setMinimumStock(String(loaded.defaultMinStock ?? 50));
     const days = Number(loaded.expiryWindowDays ?? 60);
     if ([30, 60, 90].includes(days)) {
       setExpiryWindow(String(days));
@@ -583,7 +585,7 @@ function ListEditorCard({
   onReload,
 }: {
   items: SettingsListItem[];
-  mode: "categories" | "units";
+  mode: "categories" | "units" | "partners";
   onReload: () => void;
 }) {
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -607,6 +609,8 @@ function ListEditorCard({
     try {
       if (mode === "categories") {
         await patchCategory(editingId, { name: draftName.trim() });
+      } else if (mode === "partners") {
+        await patchPartner(editingId, { name: draftName.trim() });
       } else {
         await patchUnit(editingId, {
           name: draftName.trim(),
@@ -624,11 +628,13 @@ function ListEditorCard({
 
   const removeItem = async (id: string) => {
     const target = items.find((item) => item.id === id);
-    if (!target || target.productCount > 0) return;
+    if (!target) return;
+    if (mode !== "partners" && target.productCount > 0) return;
     setBusy(true);
     setError("");
     try {
       if (mode === "categories") await patchCategory(id, { active: false });
+      else if (mode === "partners") await patchPartner(id, { active: false });
       else await patchUnit(id, { active: false });
       onReload();
     } catch (err) {
@@ -646,6 +652,7 @@ function ListEditorCard({
     setError("");
     try {
       if (mode === "categories") await createCategory(name);
+      else if (mode === "partners") await createPartner(name);
       else await createUnit({ name, abbreviation: newAbbr.trim() });
       setNewName("");
       setNewAbbr("");
@@ -701,7 +708,9 @@ function ListEditorCard({
                       <span className="settings-list-abbr">({item.abbreviation})</span>
                     ) : null}
                   </div>
-                  <span className="settings-list-count">{productLabel(item.productCount)}</span>
+                  {mode === "partners" ? null : (
+                    <span className="settings-list-count">{productLabel(item.productCount)}</span>
+                  )}
                   <div className="settings-list-actions">
                     <button
                       type="button"
@@ -715,7 +724,7 @@ function ListEditorCard({
                       type="button"
                       className="settings-list-icon-btn"
                       aria-label={`Remove ${item.name}`}
-                      disabled={item.productCount > 0 || busy}
+                      disabled={(mode !== "partners" && item.productCount > 0) || busy}
                       onClick={() => removeItem(item.id)}
                     >
                       <img src={assetSrc(rowDelete)} alt="" />
@@ -728,21 +737,7 @@ function ListEditorCard({
         })}
       </div>
       <div className="settings-list-footer">
-        {mode === "categories" ? (
-          <div className="settings-list-add-row">
-            <input
-              className="settings-list-input grow"
-              value={newName}
-              onChange={(event) => setNewName(event.target.value)}
-              placeholder="New category, e.g. Hair care"
-              aria-label="New category name"
-            />
-            <button type="button" className="settings-btn settings-list-add-btn" onClick={addItem} disabled={busy}>
-              <img src={assetSrc(addPlus)} alt="" />
-              Add
-            </button>
-          </div>
-        ) : (
+        {mode === "units" ? (
           <div className="settings-list-add-stack">
             <input
               className="settings-list-input"
@@ -757,6 +752,24 @@ function ListEditorCard({
               onChange={(event) => setNewAbbr(event.target.value)}
               placeholder="Abbr."
               aria-label="New unit abbreviation"
+            />
+            <button type="button" className="settings-btn settings-list-add-btn" onClick={addItem} disabled={busy}>
+              <img src={assetSrc(addPlus)} alt="" />
+              Add
+            </button>
+          </div>
+        ) : (
+          <div className="settings-list-add-row">
+            <input
+              className="settings-list-input grow"
+              value={newName}
+              onChange={(event) => setNewName(event.target.value)}
+              placeholder={
+                mode === "partners"
+                  ? "New supplier & stores, e.g. Pmc manufacturing"
+                  : "New category, e.g. Hair care"
+              }
+              aria-label={mode === "partners" ? "New supplier or store name" : "New category name"}
             />
             <button type="button" className="settings-btn settings-list-add-btn" onClick={addItem} disabled={busy}>
               <img src={assetSrc(addPlus)} alt="" />
@@ -804,6 +817,26 @@ function UnitsPanel({
         bordered={false}
       >
         <ListEditorCard items={items} mode="units" onReload={onReload} />
+      </SettingsRow>
+    </div>
+  );
+}
+
+function PartnersPanel({
+  items,
+  onReload,
+}: {
+  items: SettingsListItem[];
+  onReload: () => void;
+}) {
+  return (
+    <div className="settings-body">
+      <SettingsRow
+        title="Suppliers & stores"
+        description="Track suppliers and stores who stock or products are gotten from or sent to."
+        bordered={false}
+      >
+        <ListEditorCard items={items} mode="partners" onReload={onReload} />
       </SettingsRow>
     </div>
   );
@@ -858,6 +891,14 @@ export function Settings() {
       productCount: Number(row.productCount || 0),
     }));
 
+  const partners: SettingsListItem[] = ((settings?.partners as Array<Record<string, unknown>>) || [])
+    .filter((row) => row.active !== false)
+    .map((row) => ({
+      id: String(row.id),
+      name: String(row.name),
+      productCount: Number(row.productCount || 0),
+    }));
+
   return (
     <AppLayout breadcrumb={<strong>Settings</strong>} contentClassName="settings-content">
       <div className="settings-frame">
@@ -894,6 +935,7 @@ export function Settings() {
         ) : null}
         {activeTab === "categories" ? <CategoriesPanel items={categories} onReload={load} /> : null}
         {activeTab === "units" ? <UnitsPanel items={units} onReload={load} /> : null}
+        {activeTab === "partners" ? <PartnersPanel items={partners} onReload={load} /> : null}
       </div>
     </AppLayout>
   );
